@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Color Palette Generator</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .palette-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 25px 0;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .color-swatch {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, flex 0.3s;
+            position: relative;
+        }
+        
+        .color-swatch:hover {
+            flex: 1.2;
+            transform: translateY(-5px);
+        }
+        
+        .color-swatch span {
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .color-swatch:hover span {
+            opacity: 1;
+        }
+        
+        .generate-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            font-weight: 600;
+        }
+        
+        .generate-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const ColorPaletteGenerator = () => {
+            const [colors, setColors] = useState([]);
+            const [notification, setNotification] = useState('');
+            
+            // Function to generate a random hex color
+            const generateRandomColor = () => {
+                return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            };
+            
+            // Function to generate the initial palette
+            const generatePalette = () => {
+                const newColors = [];
+                for (let i = 0; i < 5; i++) {
+                    newColors.push(generateRandomColor());
+                }
+                setColors(newColors);
+            };
+            
+            // Function to copy color to clipboard
+            const copyToClipboard = (color) => {
+                navigator.clipboard.writeText(color);
+                setNotification(`Copied ${color} to clipboard!`);
+                
+                // Hide notification after 2 seconds
+                setTimeout(() => {
+                    setNotification('');
+                }, 2000);
+            };
+            
+            // Generate initial palette on component mount
+            useEffect(() => {
+                generatePalette();
+            }, []);
+            
+            return (
+                <div className="container">
+                    <h1>Color Palette Generator</h1>
+                    
+                    <div className="palette-container">
+                        {colors.map((color, index) => (
+                            <div 
+                                key={index}
+                                className="color-swatch"
+                                style={{ backgroundColor: color }}
+                                onClick={() => copyToClipboard(color)}
+                            >
+                                <span>{color}</span>
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <button className="generate-btn" onClick={generatePalette}>
+                        Generate New Palette
+                    </button>
+                    
+                    <p className="instructions">Click on a color to copy its HEX code to clipboard</p>
+                    
+                    <div className={`notification ${notification ? 'show' : ''}`}>
+                        {notification}
+                    </div>
+                </div>
+            );
+        };
+        
+        ReactDOM.createRoot(document.getElementById('root')).render(<ColorPaletteGenerator />);
+    </script>
+</body>
+</html>
